@@ -1,10 +1,303 @@
 // ============================================================================
 // Tisza-Work Kft. (Szeged) × Bonafarm Csoport
-// Dolgozói Frontend + HR Manager Backend SPA
+// Hybrid Backend Adapter:
+//  - Lokális Python/SQLite szerver (/api/...) ha elérhető
+//  - Beépített localStorage Demo Backend GitHub Pages élő kipróbáláshoz!
+// ============================================================================
+
+const LocalDemoBackend = (() => {
+  const STORAGE_KEY = "tiszawork_bonafarm_demo_v2";
+
+  const DEFAULT_CONFIG = {
+    agency_name: "Tisza-Work Munkaerő-kölcsönző és HR Szolgáltató Kft.",
+    agency_address: "6720 Szeged, Kárász utca 14. II. em. 3.",
+    agency_reg_no: "06-09-028471",
+    agency_tax_id: "27948126-2-06",
+    agency_csmkh_license: "CSM/01/04821-2/2023",
+    agency_ceo: "Dr. Kovács Ádám",
+    agency_hr_manager: "Nagy Eszter",
+    agency_osh_officer: "Szabó Gábor (munkavédelmi szakmérnök)",
+    agency_phone: "+36 62 555 410",
+    agency_email: "hr@tiszawork-szeged.hu",
+    client_group: "Bonafarm Csoport",
+    guaranteed_min_monthly_ft: 373200,
+    statutory_monthly_hours: 174,
+    hourly_wage_ft: 2145,
+    shift_allowance_pct: 30,
+    night_allowance_pct: 15,
+    sunday_allowance_pct: 50,
+    overtime_allowance_pct: 50,
+    probation_days: 90,
+    notice_period_days: 15,
+    max_leasing_years: 5,
+    equal_pay_day: 184,
+    effective_year: 2026
+  };
+
+  const DEFAULT_SITES = [
+    {
+      id: "pick-szeged",
+      company_name: "Pick Szeged Zrt. (Bonafarm Csoport)",
+      site_address: "6725 Szeged, Szabadkai út 18.",
+      tax_id: "10726881-2-44",
+      contact_person: "Tóth László üzemvezető",
+      hazards: "Hűtött üzemtér (0–4 °C), éles vágóeszközök, nedves csúszós padozat, gépi csomagolósorok, targoncás anyagmozgatás, szigorú HACCP/IFS élelmiszerbiztonsági zsiliprendszer.",
+      ppe_list: "S2/S3 csúszásmentes munkavédelmi bakancs, fehér élelmiszeripari munkaruha, egyszer használatos hajháló és szakállvédő, hőszigetelt mellény (hűtőtérben), vágásbiztos kesztyű (feldolgozó soron), hallásvédő."
+    },
+    {
+      id: "sole-mizo-szeged",
+      company_name: "Sole-Mizo Zrt. (Bonafarm Csoport)",
+      site_address: "6728 Szeged, Budapesti út 6.",
+      tax_id: "13407780-2-44",
+      contact_person: "Farkas Zoltán műszakvezető",
+      hazards: "Automatizált palackozó és töltősorok, CIP tisztító vegyszerek (lúg/sav zárt rendszerben), magas páratartalom, targoncás rakodótér, hűtőraktár.",
+      ppe_list: "S2 vízálló csúszásmentes védőcipő, élelmiszeripari köpeny/nadrág, hajháló, vegyszerálló kesztyű és védőszemüveg (tisztításnál), láthatósági mellény (logisztikai udvaron)."
+    }
+  ];
+
+  function nowStr() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function seedDB() {
+    const now = nowStr();
+    const today = todayStr();
+    return {
+      config: { ...DEFAULT_CONFIG },
+      sites: DEFAULT_SITES,
+      nextId: 5,
+      workers: [
+        {
+          id: 4, worker_code: "TW-2026-004", full_name: "Kovács Anna", birth_name: "Kovács Anna",
+          mother_name: "Nagy Julianna", birth_place: "Szeged", birth_date: "1994-02-27",
+          address: "6722 Szeged, Tisza Lajos krt. 64.", tax_id: "8448120931", taj_number: "109-654-118",
+          id_card_no: "610492ND", bank_account: "11735005-20419822-00000000", phone: "+36 30 905 1142",
+          email: "kovacs.anna@example.hu", under_25: 0, children_count: 1, site_id: "sole-mizo-szeged",
+          job_title: "Tejipari operátor (töltősor)", feor_code: "8111",
+          work_schedule: "Három műszakos, heti 40 óra (3 havi munkaidőkeret)", start_date: today, end_date: "",
+          contract_type: "Határozatlan idejű (kölcsönzés céljából)", hourly_wage_ft: 2145,
+          step1_info_ack: 0, step1_ack_at: "", step2_osh_passed: 0, step2_osh_score: 0, step2_osh_total: 10,
+          step2_passed_at: "", step3_rules_ack: 0, step3_ack_at: "", step4_contract_signed: 0, step4_signed_at: "",
+          worker_signature_data: "", hr_approved: 0, hr_approved_at: "", hr_approved_by: "",
+          hr_notes: "Új belépő — első belépés és beléptetési modulok elvégzése esedékes.", created_at: now
+        },
+        {
+          id: 3, worker_code: "TW-2026-003", full_name: "Molnár Gábor", birth_name: "Molnár Gábor",
+          mother_name: "Tóth Erzsébet", birth_place: "Makó", birth_date: "1989-11-04",
+          address: "6726 Szeged, Fő fasor 72.", tax_id: "8421094418", taj_number: "098-312-774",
+          id_card_no: "391028MC", bank_account: "11600006-00000000-78214590", phone: "+36 70 331 5509",
+          email: "molnar.gabor@example.hu", under_25: 0, children_count: 2, site_id: "pick-szeged",
+          job_title: "Targoncavezető és hűtőházi logisztikus", feor_code: "8425",
+          work_schedule: "Három műszakos, heti 40 óra (3 havi munkaidőkeret)", start_date: today, end_date: "",
+          contract_type: "Határozatlan idejű (kölcsönzés céljából)", hourly_wage_ft: 2145,
+          step1_info_ack: 1, step1_ack_at: now, step2_osh_passed: 0, step2_osh_score: 0, step2_osh_total: 10,
+          step2_passed_at: "", step3_rules_ack: 0, step3_ack_at: "", step4_contract_signed: 0, step4_signed_at: "",
+          worker_signature_data: "", hr_approved: 0, hr_approved_at: "", hr_approved_by: "",
+          hr_notes: "Munkavédelmi vizsga folyamatban (targoncás jogosítvány bemutatva).", created_at: now
+        },
+        {
+          id: 2, worker_code: "TW-2026-002", full_name: "Varga Eszter", birth_name: "Varga Eszter",
+          mother_name: "Horváth Ilona", birth_place: "Hódmezővásárhely", birth_date: "2003-08-11",
+          address: "6724 Szeged, Kossuth Lajos sgt. 48.", tax_id: "8491029384", taj_number: "126-441-902",
+          id_card_no: "729104LB", bank_account: "10402805-50526871-48501009", phone: "+36 20 881 2204",
+          email: "varga.eszter@example.hu", under_25: 1, children_count: 0, site_id: "sole-mizo-szeged",
+          job_title: "Minőségellenőrzési laborasszisztens", feor_code: "3112",
+          work_schedule: "Két műszakos, heti 40 óra (2 havi munkaidőkeret)", start_date: today, end_date: "",
+          contract_type: "Határozatlan idejű (kölcsönzés céljából)", hourly_wage_ft: 2145,
+          step1_info_ack: 1, step1_ack_at: now, step2_osh_passed: 1, step2_osh_score: 9, step2_osh_total: 10,
+          step2_passed_at: now, step3_rules_ack: 1, step3_ack_at: now, step4_contract_signed: 1, step4_signed_at: now,
+          worker_signature_data: "", hr_approved: 0, hr_approved_at: "", hr_approved_by: "",
+          hr_notes: "25 év alatti SZJA-kedvezmény nyilatkozat ellenőrzendő, HR ellenjegyzésre vár.", created_at: now
+        },
+        {
+          id: 1, worker_code: "TW-2026-001", full_name: "Szabó Bence", birth_name: "Szabó Bence",
+          mother_name: "Kiss Mária", birth_place: "Szeged", birth_date: "1998-03-19",
+          address: "6723 Szeged, Retek utca 21. III/8.", tax_id: "8462910452", taj_number: "114-829-301",
+          id_card_no: "482910KA", bank_account: "11773353-01248912-00000000", phone: "+36 30 412 8891",
+          email: "szabo.bence@example.hu", under_25: 0, children_count: 0, site_id: "pick-szeged",
+          job_title: "Élelmiszeripari gépkezelő (csomagolósor)", feor_code: "8111",
+          work_schedule: "Három műszakos, heti 40 óra (3 havi munkaidőkeret)", start_date: today, end_date: "",
+          contract_type: "Határozatlan idejű (kölcsönzés céljából)", hourly_wage_ft: 2145,
+          step1_info_ack: 1, step1_ack_at: now, step2_osh_passed: 1, step2_osh_score: 10, step2_osh_total: 10,
+          step2_passed_at: now, step3_rules_ack: 1, step3_ack_at: now, step4_contract_signed: 1, step4_signed_at: now,
+          worker_signature_data: "", hr_approved: 1, hr_approved_at: now, hr_approved_by: "Nagy Eszter (HR Menedzser)",
+          hr_notes: "Minden vizsga és kötelező Mt. tájékoztatás rendben, munkába állhat a Pick Szeged Zrt. csomagolóüzemében.", created_at: now
+        }
+      ],
+      audit_log: [
+        { id: 2, timestamp: now, actor: "Varga Eszter (Munkavállaló)", worker_id: 2, action: "CONTRACT_SIGNED", details: "Kölcsönzési munkaszerződés beküldve HR ellenjegyzésre (Sole-Mizo Zrt.)." },
+        { id: 1, timestamp: now, actor: "Rendszer (Tisza-Work Kft.)", worker_id: 1, action: "HR_APPROVED", details: "Szabó Bence teljes Mt. beléptetése és munkavédelmi oktatása jóváhagyva (Pick Szeged Zrt.)." }
+      ]
+    };
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    const fresh = seedDB();
+    save(fresh);
+    return fresh;
+  }
+
+  function save(db) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (_) {}
+  }
+
+  function pushAudit(db, actor, workerId, action, details) {
+    db.audit_log.unshift({
+      id: Date.now(),
+      timestamp: nowStr(),
+      actor,
+      worker_id: workerId,
+      action,
+      details
+    });
+    if (db.audit_log.length > 50) db.audit_log = db.audit_log.slice(0, 50);
+  }
+
+  function reset() {
+    const fresh = seedDB();
+    save(fresh);
+    return fresh;
+  }
+
+  function handle(method, path, body = {}) {
+    const db = load();
+    const now = nowStr();
+
+    if (method === "GET" && path === "/api/bootstrap") {
+      return { ok: true, status: 200, data: { config: db.config, sites: db.sites, workers: db.workers, audit_log: db.audit_log } };
+    }
+
+    if (method === "POST" && path === "/api/workers") {
+      const minH = Number(db.config.hourly_wage_ft);
+      const wage = Number(body.hourly_wage_ft || minH);
+      if (wage < minH) {
+        return { ok: false, status: 400, data: { error: `Jogsértő bér! A kölcsönzött órabér nem lehet alacsonyabb a 2026-os garantált bérminimum arányos részénél (${minH} Ft/óra bruttó).` } };
+      }
+      const name = String(body.full_name || "").trim();
+      if (!name) return { ok: false, status: 400, data: { error: "A munkavállaló teljes neve kötelező!" } };
+      const id = db.nextId++;
+      const code = `TW-2026-${String(id).padStart(3, "0")}`;
+      const w = {
+        id, worker_code: code, full_name: name, birth_name: body.birth_name || name,
+        mother_name: body.mother_name || "", birth_place: body.birth_place || "Szeged",
+        birth_date: body.birth_date || "1995-01-01", address: body.address || "",
+        tax_id: body.tax_id || "", taj_number: body.taj_number || "", id_card_no: body.id_card_no || "",
+        bank_account: body.bank_account || "", phone: body.phone || "", email: body.email || "",
+        under_25: body.under_25 ? 1 : 0, children_count: Number(body.children_count || 0),
+        site_id: body.site_id || "pick-szeged", job_title: body.job_title || "Élelmiszeripari gépkezelő",
+        feor_code: body.feor_code || "8111", work_schedule: body.work_schedule || "Három műszakos, heti 40 óra (3 havi munkaidőkeret)",
+        start_date: body.start_date || todayStr(), end_date: body.end_date || "",
+        contract_type: body.contract_type || "Határozatlan idejű (kölcsönzés céljából)",
+        hourly_wage_ft: wage, step1_info_ack: 0, step1_ack_at: "", step2_osh_passed: 0,
+        step2_osh_score: 0, step2_osh_total: 10, step2_passed_at: "", step3_rules_ack: 0, step3_ack_at: "",
+        step4_contract_signed: 0, step4_signed_at: "", worker_signature_data: "",
+        hr_approved: 0, hr_approved_at: "", hr_approved_by: "", hr_notes: body.hr_notes || "", created_at: now
+      };
+      db.workers.unshift(w);
+      pushAudit(db, body.actor || "HR Menedzser", id, "WORKER_CREATED", `${name} (${code}) felvéve — ${wage} Ft/óra bruttó.`);
+      save(db);
+      return { ok: true, status: 201, data: { worker: w } };
+    }
+
+    const stepMatch = path.match(/^\/api\/workers\/(\d+)\/step$/);
+    if (method === "POST" && stepMatch) {
+      const wid = Number(stepMatch[1]);
+      const w = db.workers.find(x => x.id === wid);
+      if (!w) return { ok: false, status: 404, data: { error: "Dolgozó nem található." } };
+      if (body.step === "profile") {
+        ["full_name","birth_name","mother_name","birth_place","birth_date","address","tax_id","taj_number","id_card_no","bank_account","phone","email"].forEach(k => {
+          if (k in body) w[k] = body[k];
+        });
+        if ("under_25" in body) w.under_25 = body.under_25 ? 1 : 0;
+        if ("children_count" in body) w.children_count = Number(body.children_count || 0);
+        pushAudit(db, w.full_name, wid, "PROFILE_UPDATED", "Személyes és adó/TB adatok frissítve.");
+      } else if (body.step === "step1") {
+        w.step1_info_ack = 1; w.step1_ack_at = now;
+        pushAudit(db, w.full_name, wid, "MT_INFO_ACK", "Mt. 46. § és Mt. 217. § munkáltatói tájékoztató elfogadva.");
+      } else if (body.step === "step2") {
+        const sc = Number(body.score || 0), tot = Number(body.total || 10);
+        w.step2_osh_score = sc; w.step2_osh_total = tot;
+        w.step2_osh_passed = (sc * 100 >= tot * 80) ? 1 : 0;
+        w.step2_passed_at = w.step2_osh_passed ? now : "";
+        pushAudit(db, w.full_name, wid, w.step2_osh_passed ? "OSH_EXAM_PASSED" : "OSH_EXAM_FAILED", `Munkavédelmi & HACCP vizsga: ${sc}/${tot}.`);
+      } else if (body.step === "step3") {
+        w.step3_rules_ack = 1; w.step3_ack_at = now;
+        pushAudit(db, w.full_name, wid, "RULES_ACK", "Munkavégzés szabályai és Bonafarm telephelyi házirend elfogadva.");
+      } else if (body.step === "step4") {
+        if (!(w.step1_info_ack && w.step2_osh_passed && w.step3_rules_ack)) {
+          return { ok: false, status: 400, data: { error: "Előbb az 1–3. lépéseket (Mt. tájékoztató, munkavédelmi vizsga, házirend) kötelező teljesíteni!" } };
+        }
+        w.step4_contract_signed = 1; w.step4_signed_at = now;
+        w.worker_signature_data = body.signature_data || "";
+        pushAudit(db, w.full_name, wid, "CONTRACT_SIGNED", "Kölcsönzési munkaszerződés aláírva és beküldve HR ellenjegyzésre.");
+      }
+      save(db);
+      return { ok: true, status: 200, data: { worker: w } };
+    }
+
+    const hrMatch = path.match(/^\/api\/workers\/(\d+)\/hr$/);
+    if (method === "POST" && hrMatch) {
+      const wid = Number(hrMatch[1]);
+      const w = db.workers.find(x => x.id === wid);
+      if (!w) return { ok: false, status: 404, data: { error: "Dolgozó nem található." } };
+      if ("hr_approved" in body) {
+        const approve = body.hr_approved ? 1 : 0;
+        if (approve && !(w.step1_info_ack && w.step2_osh_passed && w.step3_rules_ack && w.step4_contract_signed)) {
+          return { ok: false, status: 400, data: { error: "Csak az 1–4. lépéseket teljesítő dolgozó szerződése ellenjegyezhető!" } };
+        }
+        const hrName = body.hr_approved_by || `${db.config.agency_hr_manager} (HR Menedzser)`;
+        w.hr_approved = approve;
+        w.hr_approved_at = approve ? now : "";
+        w.hr_approved_by = approve ? hrName : "";
+        pushAudit(db, hrName, wid, approve ? "HR_APPROVED" : "HR_REVOKED", approve ? "Munkaszerződés HR által ellenjegyezve." : "Jóváhagyás visszavonva.");
+      }
+      save(db);
+      return { ok: true, status: 200, data: { worker: w } };
+    }
+
+    const delMatch = path.match(/^\/api\/workers\/(\d+)$/);
+    if (method === "DELETE" && delMatch) {
+      const wid = Number(delMatch[1]);
+      const w = db.workers.find(x => x.id === wid);
+      db.workers = db.workers.filter(x => x.id !== wid);
+      if (w) pushAudit(db, "HR Menedzser", wid, "WORKER_DELETED", `${w.full_name} (${w.worker_code}) törölve.`);
+      save(db);
+      return { ok: true, status: 200, data: { deleted: true } };
+    }
+
+    if (method === "POST" && path === "/api/config") {
+      const monthly = Number(body.guaranteed_min_monthly_ft || db.config.guaranteed_min_monthly_ft);
+      const hours = Math.max(1, Number(body.statutory_monthly_hours || 174));
+      const hourly = Math.round(monthly / hours);
+      Object.assign(db.config, body, { guaranteed_min_monthly_ft: monthly, statutory_monthly_hours: hours, hourly_wage_ft: hourly });
+      pushAudit(db, "HR Menedzser", null, "CONFIG_UPDATED", `Jogszabályi bérparaméterek frissítve: ${monthly} Ft/hó → ${hourly} Ft/óra bruttó.`);
+      save(db);
+      return { ok: true, status: 200, data: { config: db.config } };
+    }
+
+    return { ok: false, status: 404, data: { error: "Ismeretlen művelet" } };
+  }
+
+  return { handle, reset };
+})();
+
+// ============================================================================
+// Tisza-Work Kft. (Szeged) × Bonafarm Csoport — Fő SPA
 // ============================================================================
 
 const App = {
   state: {
+    backendMode: "detecting", // "server" | "local"
     role: "worker", // "worker" | "hr"
     hrAuthed: false,
     config: null,
@@ -15,7 +308,6 @@ const App = {
     workerStep: 1, // 1..5
     hrFilterSite: "all",
     hrSearch: "",
-    hrEditingWorkerId: null,
     quizAnswers: {},
     quizResult: null,
     calcHours: 174,
@@ -24,10 +316,31 @@ const App = {
     calcOvertimeHours: 0
   },
 
+  async api(method, path, payload = null) {
+    if (this.state.backendMode === "local") {
+      return LocalDemoBackend.handle(method, path, payload || {});
+    }
+    try {
+      const opts = { method, headers: {} };
+      if (payload !== null) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(payload);
+      }
+      const res = await fetch(path, opts);
+      const ct = res.headers.get("content-type") || "";
+      if (!ct.includes("application/json")) throw new Error("NOT_JSON_API");
+      const data = await res.json();
+      this.state.backendMode = "server";
+      return { ok: res.ok, status: res.status, data };
+    } catch (_) {
+      this.state.backendMode = "local";
+      return LocalDemoBackend.handle(method, path, payload || {});
+    }
+  },
+
   async init() {
     await this.refreshData();
     if (!this.state.activeWorkerId && this.state.workers.length) {
-      // Alapból válasszuk a legújabb még beléptetés alatt álló dolgozót (vagy az elsőt)
       const inProgress = this.state.workers.find(w => !w.hr_approved);
       this.state.activeWorkerId = (inProgress || this.state.workers[0]).id;
     }
@@ -35,15 +348,16 @@ const App = {
   },
 
   async refreshData() {
-    const res = await fetch("/api/bootstrap");
-    const data = await res.json();
+    const res = await this.api("GET", "/api/bootstrap");
+    const data = res.data;
     this.state.config = data.config;
     this.state.sites = data.sites;
     this.state.workers = data.workers;
     this.state.auditLog = data.audit_log;
     const pill = document.getElementById("topWagePill");
     if (pill && data.config) {
-      pill.textContent = `${data.config.effective_year} Garantált bérminimum: ${Number(data.config.hourly_wage_ft).toLocaleString("hu-HU")} Ft/óra bruttó (${Number(data.config.guaranteed_min_monthly_ft).toLocaleString("hu-HU")} Ft/hó)`;
+      const modeTag = this.state.backendMode === "local" ? " • GitHub Live Demó" : " • SQLite Szerver";
+      pill.textContent = `${data.config.effective_year} Garantált bérminimum: ${Number(data.config.hourly_wage_ft).toLocaleString("hu-HU")} Ft/óra bruttó${modeTag}`;
     }
   },
 
@@ -179,7 +493,6 @@ const App = {
     return this.renderStep5PrintPack(w, cfg, site);
   },
 
-  // Lépés 1: Teljes Mt. 46. § + Mt. 214–222. § Tájékoztató + Bérkalkulátor + Személyes adatok
   renderStep1Info(w, cfg, site) {
     const leave = PrintDocBuilder.calcAnnualLeave(w.birth_date, w.children_count);
     const hrs = this.state.calcHours;
@@ -281,7 +594,6 @@ const App = {
     `;
   },
 
-  // Lépés 2: Munkavédelmi, Tűzvédelmi & HACCP Oktatás + 10 kérdéses vizsga
   renderStep2Osh(w, cfg, site) {
     const modulesHtml = window.LEGAL_CONTENT.oshModules.map(m => `
       <div class="module-card">
@@ -345,7 +657,6 @@ const App = {
     `;
   },
 
-  // Lépés 3: Munkavégzés Szabályai & Bonafarm Házirend
   renderStep3Rules(w, cfg, site) {
     const rulesHtml = window.LEGAL_CONTENT.workplaceRules.map(r => `
       <div class="module-card">
@@ -373,7 +684,6 @@ const App = {
     `;
   },
 
-  // Lépés 4: Szerződéskötési Folyamat (Mt. 42–45. § & Mt. 216. §) + Aláírópad
   renderStep4Contract(w, cfg, site) {
     const ready = w.step1_info_ack && w.step2_osh_passed && w.step3_rules_ack;
     return `
@@ -425,7 +735,6 @@ const App = {
     `;
   },
 
-  // Lépés 5: Teljes Nyomtatható Dokumentumcsomag
   renderStep5PrintPack(w, cfg, site) {
     return `
       <div class="card">
@@ -497,7 +806,7 @@ const App = {
   },
 
   // ==========================================================================
-  // 2. HR MANAGER BACKEND (ADMINISZTRÁCIÓ, ELLENJEGYZÉS, AUDIT & NYOMTATÁS)
+  // 2. HR MANAGER BACKEND
   // ==========================================================================
   renderHrLogin() {
     return `
@@ -612,7 +921,8 @@ const App = {
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-green btn-sm" onclick="App.openNewWorkerModal()">➕ Új dolgozó felvétele</button>
             <button class="btn btn-primary btn-sm" onclick="App.previewGroupOshRegistry()">🖨 Csoportos Munkavédelmi Oktatási Napló (Mvt. 55. §)</button>
-            <a class="btn btn-outline btn-sm" href="/api/export/csv" download>⬇ Bérszámfejtési CSV export</a>
+            <button class="btn btn-outline btn-sm" onclick="App.exportCsv()">⬇ Bérszámfejtési CSV export</button>
+            ${this.state.backendMode === "local" ? `<button class="btn btn-outline btn-sm" onclick="App.resetDemoData()">↺ Demó adatok visszaállítása</button>` : ""}
           </div>
         </div>
 
@@ -708,11 +1018,7 @@ const App = {
     for (const [k, v] of fd.entries()) {
       if (k !== "under_25") payload[k] = v;
     }
-    const res = await fetch(`/api/workers/${w.id}/step`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    const res = await this.api("POST", `/api/workers/${w.id}/step`, payload);
     if (res.ok) {
       await this.refreshData();
       this.toast("Személyes adatok elmentve a szerződéshez!");
@@ -722,11 +1028,7 @@ const App = {
 
   async acknowledgeStep1() {
     const w = this.getActiveWorker();
-    await fetch(`/api/workers/${w.id}/step`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ step: "step1" })
-    });
+    await this.api("POST", `/api/workers/${w.id}/step`, { step: "step1" });
     await this.refreshData();
     this.toast("Mt. 46. § és Mt. 217. § tájékoztató elfogadása rögzítve!");
     this.state.workerStep = 2;
@@ -746,11 +1048,7 @@ const App = {
     }
     this.state.quizResult = { score, total: qs.length };
     const w = this.getActiveWorker();
-    await fetch(`/api/workers/${w.id}/step`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ step: "step2", score, total: qs.length })
-    });
+    await this.api("POST", `/api/workers/${w.id}/step`, { step: "step2", score, total: qs.length });
     await this.refreshData();
     if (score >= 8) {
       this.toast(`Gratulálunk! Sikeres munkavédelmi & HACCP vizsga: ${score}/${qs.length} (${score * 10}%)!`);
@@ -762,11 +1060,7 @@ const App = {
 
   async acknowledgeStep3() {
     const w = this.getActiveWorker();
-    await fetch(`/api/workers/${w.id}/step`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ step: "step3" })
-    });
+    await this.api("POST", `/api/workers/${w.id}/step`, { step: "step3" });
     await this.refreshData();
     this.toast("Munkavégzés szabályai és Bonafarm házirend elfogadva!");
     this.state.workerStep = 4;
@@ -774,7 +1068,6 @@ const App = {
     window.scrollTo({ top: 0, behavior: "smooth" });
   },
 
-  // HTML5 Canvas Aláírópad
   initSignatureCanvas() {
     const canvas = document.getElementById("sigCanvas");
     if (!canvas) return;
@@ -820,14 +1113,9 @@ const App = {
     const w = this.getActiveWorker();
     const canvas = document.getElementById("sigCanvas");
     const sigData = canvas ? canvas.toDataURL("image/png") : "";
-    const res = await fetch(`/api/workers/${w.id}/step`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ step: "step4", signature_data: sigData })
-    });
-    const body = await res.json();
+    const res = await this.api("POST", `/api/workers/${w.id}/step`, { step: "step4", signature_data: sigData });
     if (!res.ok) {
-      this.toast(body.error || "Hiba az aláírás során!", true);
+      this.toast(res.data.error || "Hiba az aláírás során!", true);
       return;
     }
     await this.refreshData();
@@ -837,7 +1125,6 @@ const App = {
     window.scrollTo({ top: 0, behavior: "smooth" });
   },
 
-  // HR Backend műveletek
   openNewWorkerModal() {
     const d = document.getElementById("nwStartDate");
     if (d && !d.value) d.value = new Date().toISOString().slice(0, 10);
@@ -860,34 +1147,24 @@ const App = {
     for (const [k, v] of fd.entries()) {
       if (k !== "under_25") payload[k] = v;
     }
-    const res = await fetch("/api/workers", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const body = await res.json();
+    const res = await this.api("POST", "/api/workers", payload);
     if (!res.ok) {
-      this.toast(body.error || "Hiba a mentéskor!", true);
+      this.toast(res.data.error || "Hiba a mentéskor!", true);
       return;
     }
     this.closeNewWorkerModal();
     e.target.reset();
     await this.refreshData();
-    this.state.activeWorkerId = body.worker.id;
+    this.state.activeWorkerId = res.data.worker.id;
     this.state.workerStep = 1;
-    this.toast(`Új belépő rögzítve: ${body.worker.full_name} (${body.worker.worker_code})!`);
+    this.toast(`Új belépő rögzítve: ${res.data.worker.full_name} (${res.data.worker.worker_code})!`);
     this.render();
   },
 
   async hrToggleApprove(workerId, approve) {
-    const res = await fetch(`/api/workers/${workerId}/hr`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ hr_approved: approve })
-    });
-    const body = await res.json();
+    const res = await this.api("POST", `/api/workers/${workerId}/hr`, { hr_approved: approve });
     if (!res.ok) {
-      this.toast(body.error || "Nem jóváhagyható!", true);
+      this.toast(res.data.error || "Nem jóváhagyható!", true);
       return;
     }
     await this.refreshData();
@@ -903,7 +1180,7 @@ const App = {
 
   async deleteWorker(workerId) {
     if (!confirm("Biztosan törli ezt a munkavállalói rekordot?")) return;
-    await fetch(`/api/workers/${workerId}`, { method: "DELETE" });
+    await this.api("DELETE", `/api/workers/${workerId}`);
     await this.refreshData();
     this.toast("Rekord törölve.");
     this.render();
@@ -914,11 +1191,7 @@ const App = {
     const fd = new FormData(e.target);
     const payload = {};
     for (const [k, v] of fd.entries()) payload[k] = Number(v);
-    const res = await fetch("/api/config", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    const res = await this.api("POST", "/api/config", payload);
     if (res.ok) {
       await this.refreshData();
       this.toast(`Jogszabályi paraméterek frissítve! Új alap órabér: ${this.state.config.hourly_wage_ft} Ft/óra bruttó.`);
@@ -926,8 +1199,44 @@ const App = {
     }
   },
 
+  exportCsv() {
+    if (this.state.backendMode === "server") {
+      window.location.href = "/api/export/csv";
+      return;
+    }
+    const header = [
+      "Azonosító","Teljes név","Adóazonosító","TAJ","Bonafarm telephely","Munkakör","FEOR",
+      "Órabér (Ft bruttó)","Kezdés","25 év alatti","Mt. Tájékoztató","Munkavédelmi vizsga (%)",
+      "Házirend elfogadva","Szerződés aláírva","HR jóváhagyva","HR megjegyzés"
+    ];
+    const rows = this.state.workers.map(w => {
+      const pct = w.step2_osh_passed ? `${Math.round((w.step2_osh_score / Math.max(1, w.step2_osh_total)) * 100)}%` : "Nincs";
+      return [
+        w.worker_code, w.full_name, w.tax_id, w.taj_number, w.site_id, w.job_title, w.feor_code,
+        w.hourly_wage_ft, w.start_date, w.under_25 ? "Igen" : "Nem",
+        w.step1_info_ack ? "Igen" : "Nem", pct, w.step3_rules_ack ? "Igen" : "Nem",
+        w.step4_contract_signed ? "Igen" : "Nem", w.hr_approved ? "Igen" : "Folyamatban", w.hr_notes
+      ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";");
+    });
+    const csv = "\ufeff" + header.join(";") + "\n" + rows.join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "TiszaWork_Bonafarm_Beleptetes_2026.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    this.toast("Bérszámfejtési CSV letöltve!");
+  },
+
+  async resetDemoData() {
+    LocalDemoBackend.reset();
+    await this.refreshData();
+    this.toast("Demó adatok visszaállítva az alapállapotra!");
+    this.render();
+  },
+
   // ==========================================================================
-  // NYOMTATÁSI MOTOR (Egyedi okiratok, Teljes Dosszié & Csoportos Oktatási Napló)
+  // NYOMTATÁSI MOTOR
   // ==========================================================================
   previewDoc(kind) {
     const w = this.getActiveWorker();

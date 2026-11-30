@@ -1,5 +1,7 @@
 # Tisza-Work Kft. (Szeged) × Bonafarm Csoport — Vállalati Továbbképzési, Munkavédelmi & Mt. Szerződéskötési Portál
 
+**Élő, böngészőből kipróbálható verzió (GitHub Pages):** https://ngdgabi.github.io/tisza-work-bonafarm-portal/
+
 Teljes körű, magyar munkajogilag pontos (**2012. évi I. törvény — Mt.** + **1993. évi XCIII. törvény — Mvt.** + **2026-os garantált bérminimum**) vállalati továbbképzési, munkavédelmi/HACCP oktatási és elektronikus szerződéskötési portál egy feltételezett szegedi munkaerő-kölcsönző cég (**Tisza-Work Munkaerő-kölcsönző és HR Szolgáltató Kft.**) és a **Bonafarm Csoport** (Pick Szeged Zrt. & Sole-Mizo Zrt.) számára.
 
 ## Főbb funkciók
