@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tisza-Work Kft. × Bonafarm — Vállalati Továbbképzési, Munkavédelmi &amp; Mt. Szerződéskötési Portál</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand-wrap">
+      <div class="brand-mark">TW</div>
+      <div>
+        <div class="brand-title">Tisza-Work Kft. (Szeged) × Bonafarm Csoport</div>
+        <div class="brand-sub">Munkaerő-kölcsönzési Továbbképzési, Munkavédelmi &amp; Mt. Szerződéskötési Portál</div>
+      </div>
+    </div>
+
+    <div class="wage-pill" id="topWagePill">2026 Garantált bérminimum: 2 145 Ft/óra bruttó (373 200 Ft/hó)</div>
+
+    <nav class="role-switcher" aria-label="Szerepkör választó">
+      <button class="role-btn active" id="btnRoleWorker" onclick="App.switchRole('worker')">👷 Dolgozói Frontend</button>
+      <button class="role-btn" id="btnRoleHr" onclick="App.switchRole('hr')">👔 HR Manager Backend</button>
+    </nav>
+  </header>
+
+  <main class="container no-print" id="appRoot">
+    <div class="card">Betöltés...</div>
+  </main>
+
+  <!-- Dokumentum Előnézet & Nyomtatás Modal -->
+  <div class="modal-backdrop no-print" id="previewModal">
+    <div class="modal-box">
+      <div class="card-header">
+        <h3 class="card-title" id="previewModalTitle">Nyomtatható hivatalos dokumentum előnézete</h3>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-green" onclick="App.executePrint()">🖨 Nyomtatás / PDF mentés</button>
+          <button class="btn btn-outline" onclick="App.closePreview()">✕ Bezárás</button>
+        </div>
+      </div>
+      <div id="previewModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Új dolgozó felvétele Modal (HR Backend) -->
+  <div class="modal-backdrop no-print" id="newWorkerModal">
+    <div class="modal-box" style="max-width:740px;">
+      <div class="card-header">
+        <h3 class="card-title">➕ Új kölcsönzött munkavállaló felvétele (Bonafarm Csoport)</h3>
+        <button class="btn btn-outline btn-sm" onclick="App.closeNewWorkerModal()">✕ Bezárás</button>
+      </div>
+      <form id="newWorkerForm" onsubmit="App.submitNewWorker(event)">
+        <div class="form-grid">
+          <div class="field"><label>Teljes név *</label><input name="full_name" required placeholder="pl. Kiss Péter" /></div>
+          <div class="field"><label>Anyja neve</label><input name="mother_name" placeholder="pl. Szabó Éva" /></div>
+          <div class="field"><label>Születési hely</label><input name="birth_place" value="Szeged" /></div>
+          <div class="field"><label>Születési dátum</label><input type="date" name="birth_date" value="1997-06-15" /></div>
+          <div class="field"><label>Lakcím</label><input name="address" placeholder="6720 Szeged, ..." /></div>
+          <div class="field"><label>Adóazonosító jel</label><input name="tax_id" placeholder="84xxxxxxxx" /></div>
+          <div class="field"><label>TAJ szám</label><input name="taj_number" placeholder="123-456-789" /></div>
+          <div class="field"><label>Bankszámlaszám</label><input name="bank_account" placeholder="117xxxxx-xxxxxxxx-00000000" /></div>
+          <div class="field"><label>Telefonszám</label><input name="phone" placeholder="+36 30 ..." /></div>
+          <div class="field"><label>E-mail</label><input type="email" name="email" placeholder="nev@example.hu" /></div>
+          <div class="field">
+            <label>Bonafarm kölcsönvevő telephely *</label>
+            <select name="site_id">
+              <option value="pick-szeged">Pick Szeged Zrt. (Szabadkai út 18.)</option>
+              <option value="sole-mizo-szeged">Sole-Mizo Zrt. (Budapesti út 6.)</option>
+            </select>
+          </div>
+          <div class="field"><label>Munkakör *</label><input name="job_title" value="Élelmiszeripari gépkezelő" required /></div>
+          <div class="field"><label>FEOR kód</label><input name="feor_code" value="8111" /></div>
+          <div class="field"><label>Bruttó órabér (Ft/óra — min. 2 145 Ft) *</label><input type="number" name="hourly_wage_ft" id="nwHourlyWage" value="2145" min="2145" required /></div>
+          <div class="field"><label>Munkába állás napja *</label><input type="date" name="start_date" id="nwStartDate" required /></div>
+          <div class="field"><label>Gyermekek száma (16 év alatt)</label><input type="number" name="children_count" value="0" min="0" max="10" /></div>
+        </div>
+        <div style="margin-top:12px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+          <label style="font-size:13.5px; font-weight:700; cursor:pointer;">
+            <input type="checkbox" name="under_25" /> 25 év alatti fiatalok SZJA-kedvezménye
+          </label>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label>Munkarend / Munkaidőkeret</label>
+          <input name="work_schedule" value="Három műszakos, heti 40 óra (3 havi munkaidőkeret)" />
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label>HR megjegyzés</label>
+          <input name="hr_notes" placeholder="pl. Orvosi alkalmassági igazolás leadva" />
+        </div>
+        <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="App.closeNewWorkerModal()">Mégse</button>
+          <button type="submit" class="btn btn-green">💾 Dolgozó mentése és beléptetés indítása</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Nyomtatási A4 színpad (kizárólag @media print alatt látható!) -->
+  <div id="printStage"></div>
+
+  <div class="toast no-print" id="toastBox"></div>
+
+  <script src="/data_legal.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
